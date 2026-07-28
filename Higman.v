@@ -36,7 +36,8 @@
 
 Require Import Arith.
 Require Import Compare_dec.
-Require Import Max.
+Require Import PeanoNat.
+Require Import Lia.
 Require Import Wf_nat.
 
 (*i  What is needed in Logic.v **
@@ -153,6 +154,67 @@ i*)
 
 Set Asymmetric Patterns.
 
+(* Compatibility: these Arith lemmas were removed from the Rocq standard
+   library; they are re-proved here so that the development below is
+   unchanged. *)
+
+Lemma le_n_O_eq : forall n : nat, n <= 0 -> 0 = n.
+Proof. lia. Qed.
+
+Lemma le_Sn_O : forall n : nat, ~ S n <= 0.
+Proof. lia. Qed.
+
+Lemma le_Sn_n : forall n : nat, ~ S n <= n.
+Proof. lia. Qed.
+
+Lemma le_O_n : forall n : nat, 0 <= n.
+Proof. lia. Qed.
+
+Lemma le_trans_S : forall n m : nat, S n <= m -> n <= m.
+Proof. lia. Qed.
+
+Lemma lt_n_Sm_le : forall n m : nat, n < S m -> n <= m.
+Proof. lia. Qed.
+
+Lemma le_not_lt : forall n m : nat, n <= m -> ~ m < n.
+Proof. lia. Qed.
+
+Lemma le_plus_minus : forall n m : nat, n <= m -> m = n + (m - n).
+Proof. lia. Qed.
+
+Lemma simpl_le_plus_l : forall p n m : nat, p + n <= p + m -> n <= m.
+Proof. lia. Qed.
+
+Lemma minus_n_n : forall n : nat, 0 = n - n.
+Proof. lia. Qed.
+
+Lemma minus_n_O : forall n : nat, n = n - 0.
+Proof. lia. Qed.
+
+Lemma lt_le_weak : forall n m : nat, n < m -> n <= m.
+Proof. lia. Qed.
+
+Lemma lt_trans : forall n m p : nat, n < m -> m < p -> n < p.
+Proof. lia. Qed.
+
+Lemma le_trans : forall n m p : nat, n <= m -> m <= p -> n <= p.
+Proof. lia. Qed.
+
+Lemma lt_le_trans : forall n m p : nat, n < m -> m <= p -> n < p.
+Proof. lia. Qed.
+
+Lemma le_lt_trans : forall n m p : nat, n <= m -> m < p -> n < p.
+Proof. lia. Qed.
+
+Lemma lt_n_S : forall n m : nat, n < m -> S n < S m.
+Proof. lia. Qed.
+
+Lemma lt_S_n : forall n m : nat, S n < S m -> n < m.
+Proof. lia. Qed.
+
+Lemma lt_n_O : forall n : nat, ~ n < 0.
+Proof. lia. Qed.
+
 (*****************************************************************************)
 (*                          Higman's lemma                                   *)
 (*****************************************************************************)
@@ -174,7 +236,7 @@ Inductive connected (A : Set) (R : A -> A -> Prop) (x y : A) : Set :=
 Goal forall n p : nat, connected nat lt n p.
   intros; elim (le_lt_dec n p); intro.
     elim (le_lt_dec p n); intro.
-      apply Eq_connected; apply le_antisym; assumption.
+      apply Eq_connected; apply Nat.le_antisymm; assumption.
     apply R_connected; assumption.
   apply L_connected; assumption.
 Save lt_connected.
@@ -184,10 +246,7 @@ Save lt_connected.
 Lemma lt_minus : forall i j n : nat, n <= i -> i < j -> i - n < j - n.
 Proof.
   intros.
-  apply plus_lt_reg_l with n.
-  rewrite <- le_plus_minus; [ idtac | assumption ].
-  rewrite <- le_plus_minus; [ assumption | idtac ].
-  apply le_trans with i; [ idtac | apply lt_le_weak ]; assumption.
+  lia.
 Qed.
 
 
@@ -630,11 +689,11 @@ Proof.
   simple induction m; intros.
       (* m=A0 *)
       apply (H (max k k0) w).
-        apply le_max_l.
+        apply Nat.le_max_l.
       assumption.
     (* m=A1 *)
     apply (H0 (max k k0) w).
-      apply le_max_r.
+      apply Nat.le_max_r.
     assumption.
 Qed.
 
@@ -1263,7 +1322,7 @@ Proof.
   2: assumption.
   unfold lt in |- *; apply le_trans with q.
     assumption.
-  elim (le_or_lt q p); intros.
+  elim (Nat.le_gt_cases q p); intros.
     assumption.
   assumption.
 Qed.
